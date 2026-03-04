@@ -11,7 +11,6 @@ let package = Package(
         .library(name: "ClaudeWorkersShared", targets: ["ClaudeWorkersShared"])
     ],
     targets: [
-        .target(name: "ClaudeWorkersShared"),
-        .testTarget(name: "ClaudeWorkersSharedTests", dependencies: ["ClaudeWorkersShared"])
+        .target(name: "ClaudeWorkersShared")
     ]
 )

@@ -1,0 +1,33 @@
+name: CompanionApp
+options:
+  bundleIdPrefix: com.claudeworkers
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "16.2"
+  generateEmptyDirectories: false
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+packages:
+  ClaudeWorkersShared:
+    path: ../ClaudeWorkersShared
+targets:
+  CompanionApp:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+    dependencies:
+      - package: ClaudeWorkersShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.claudeworkers.companion
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "Claude Workers Companion"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: YES
