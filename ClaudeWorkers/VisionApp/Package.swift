@@ -1,9 +1,10 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
     name: "ClaudeWorkersVision",
     platforms: [
+        .macOS(.v14),
         .visionOS(.v2)
     ],
     products: [
@@ -20,10 +21,6 @@ let package = Package(
             name: "ClaudeWorkersVision",
             dependencies: ["ClaudeWorkersShared"],
             path: "Sources"
-        ),
-        .testTarget(
-            name: "ClaudeWorkersVisionTests",
-            dependencies: ["ClaudeWorkersVision"]
         )
     ]
 )

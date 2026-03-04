@@ -1,16 +1,28 @@
 import Foundation
 import Network
 import os
+import CommonCrypto
 import ClaudeWorkersShared
 
 /// Combined HTTP + WebSocket server using Network.framework.
 ///
 /// - HTTP POST `/events`: Receives `HookEvent` JSON from Claude Code hooks.
+/// - HTTP GET `/health`: Health check endpoint.
 /// - WebSocket `/stream`: Maintains persistent connections to Vision Pro clients
 ///   and broadcasts events in real time.
 ///
 /// The server binds to port 8099 and advertises itself via Bonjour.
+/// Uses plain TCP and handles WebSocket upgrade manually so both HTTP and
+/// WebSocket work on the same port.
 final class HTTPHookServer: @unchecked Sendable {
+
+    // MARK: - Thread Safety
+    // `webSocketClients` is protected by `clientLock`.
+    // `listener` is only mutated in `start()` and `stop()`, which are called
+    // from the main actor via SessionManager. The NWListener callbacks run on
+    // the global queue but only read `self` properties or call thread-safe methods.
+    // Handler closures (`onEvent`, `onClientCountChanged`, `sessionListProvider`)
+    // are set once during setup and never mutated after server start.
 
     // MARK: - Types
 
@@ -54,11 +66,6 @@ final class HTTPHookServer: @unchecked Sendable {
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
 
-        // Configure WebSocket options on the TCP parameters for upgrade support.
-        let wsOptions = NWProtocolWebSocket.Options()
-        wsOptions.autoReplyPing = true
-        parameters.defaultProtocolStack.applicationProtocols.insert(wsOptions, at: 0)
-
         let listener = try NWListener(using: parameters, on: self.port)
         listener.service = bonjourAdvertiser.bonjourService
 
@@ -93,7 +100,7 @@ final class HTTPHookServer: @unchecked Sendable {
         logger.info("HTTP/WebSocket server stopped")
     }
 
-    /// Cached JSON encoder/decoder for WebSocket messages.
+    /// Cached JSON encoder/decoder for messages.
     private let jsonEncoder: JSONEncoder = {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
@@ -113,11 +120,7 @@ final class HTTPHookServer: @unchecked Sendable {
             return
         }
 
-        let metadata = NWProtocolWebSocket.Metadata(opcode: .text)
-        let context = NWConnection.ContentContext(
-            identifier: "websocket",
-            metadata: [metadata]
-        )
+        let frame = encodeWebSocketFrame(data: data, opcode: 0x01) // text frame
 
         clientLock.lock()
         let clients = Array(webSocketClients.values)
@@ -125,9 +128,7 @@ final class HTTPHookServer: @unchecked Sendable {
 
         for client in clients {
             client.send(
-                content: data,
-                contentContext: context,
-                isComplete: true,
+                content: frame,
                 completion: .contentProcessed { [weak self] error in
                     if let error {
                         self?.logger.warning("Broadcast send error: \(error.localizedDescription)")
@@ -171,8 +172,6 @@ final class HTTPHookServer: @unchecked Sendable {
     private func handleConnectionState(_ connection: NWConnection, state: NWConnection.State) {
         switch state {
         case .ready:
-            // All new connections start as HTTP. WebSocket upgrades are detected
-            // inside receiveHTTPRequest when protocol metadata is present.
             receiveHTTPRequest(connection)
         case .failed(let error):
             logger.warning("Connection failed: \(error.localizedDescription)")
@@ -185,36 +184,15 @@ final class HTTPHookServer: @unchecked Sendable {
         }
     }
 
-    /// Check whether a connection has been upgraded to the WebSocket protocol.
-    private func isWebSocketConnection(_ connection: NWConnection) -> Bool {
-        // Check for WebSocket protocol metadata — plain HTTP connections won't have this.
-        if let metadata = connection.metadata(definition: NWProtocolWebSocket.definition) as? NWProtocolWebSocket.Metadata {
-            _ = metadata
-            return true
-        }
-        return false
-    }
-
     // MARK: - HTTP Request Handling
 
     private func receiveHTTPRequest(_ connection: NWConnection) {
-        // Read up to 1 MB of data for the HTTP request.
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 1_048_576) { [weak self] content, context, isComplete, error in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1_048_576) { [weak self] content, _, isComplete, error in
             guard let self else { return }
 
             if let error {
                 self.logger.warning("HTTP receive error: \(error.localizedDescription)")
                 connection.cancel()
-                return
-            }
-
-            // Check if this is a WebSocket upgrade (Network.framework handles the upgrade
-            // automatically when WebSocket options are set on the listener parameters).
-            if let metadata = context?.protocolMetadata(definition: NWProtocolWebSocket.definition) as? NWProtocolWebSocket.Metadata {
-                // This connection has been upgraded to WebSocket.
-                _ = metadata
-                self.registerWebSocketClient(connection)
-                self.receiveWebSocketMessages(connection)
                 return
             }
 
@@ -230,15 +208,11 @@ final class HTTPHookServer: @unchecked Sendable {
     }
 
     private func processHTTPData(_ data: Data, connection: NWConnection) {
-        // Parse the HTTP request to extract the body.
-        // Network.framework with WebSocket options gives us the raw TCP stream for non-WS connections.
-        // We need to parse the HTTP framing ourselves for plain HTTP POSTs.
         guard let requestString = String(data: data, encoding: .utf8) else {
             sendHTTPResponse(connection, statusCode: 400, body: "Invalid request encoding")
             return
         }
 
-        // Extract method and path from the first line.
         let lines = requestString.components(separatedBy: "\r\n")
         guard let requestLine = lines.first else {
             sendHTTPResponse(connection, statusCode: 400, body: "Empty request")
@@ -253,6 +227,26 @@ final class HTTPHookServer: @unchecked Sendable {
 
         let method = String(parts[0])
         let path = String(parts[1])
+
+        // Parse headers into a dictionary.
+        var headers: [String: String] = [:]
+        for line in lines.dropFirst() {
+            if line.isEmpty { break } // End of headers
+            if let colonIndex = line.firstIndex(of: ":") {
+                let key = line[line.startIndex..<colonIndex].trimmingCharacters(in: .whitespaces).lowercased()
+                let value = line[line.index(after: colonIndex)...].trimmingCharacters(in: .whitespaces)
+                headers[key] = value
+            }
+        }
+
+        // Check for WebSocket upgrade request.
+        if method == "GET" && path == "/stream" &&
+           headers["upgrade"]?.lowercased() == "websocket" &&
+           headers["connection"]?.lowercased().contains("upgrade") == true,
+           let wsKey = headers["sec-websocket-key"] {
+            handleWebSocketUpgrade(connection: connection, key: wsKey)
+            return
+        }
 
         // Find the body (after the blank line separating headers from body).
         var body: Data?
@@ -269,8 +263,6 @@ final class HTTPHookServer: @unchecked Sendable {
         case ("GET", "/health"):
             sendHTTPResponse(connection, statusCode: 200, body: "{\"status\":\"ok\"}")
         case ("GET", "/stream"):
-            // WebSocket upgrade is handled automatically by Network.framework;
-            // if we get a plain GET /stream, it means upgrade did not happen.
             sendHTTPResponse(connection, statusCode: 426, body: "Upgrade to WebSocket required")
         default:
             sendHTTPResponse(connection, statusCode: 404, body: "Not found")
@@ -287,10 +279,7 @@ final class HTTPHookServer: @unchecked Sendable {
             let event = try jsonDecoder.decode(HookEvent.self, from: body)
             logger.info("Received hook event: \(event.eventType.rawValue) for session \(event.sessionId)")
 
-            // Notify handler on a concurrent queue so we don't block the network receive.
             onEvent?(event)
-
-            // Broadcast to WebSocket clients.
             broadcast(.hookEvent(event))
 
             sendHTTPResponse(connection, statusCode: 200, body: "{\"received\":true}")
@@ -319,6 +308,193 @@ final class HTTPHookServer: @unchecked Sendable {
                 connection.cancel()
             }
         )
+    }
+
+    // MARK: - WebSocket Upgrade
+
+    /// Perform the WebSocket handshake and register the connection as a WebSocket client.
+    private func handleWebSocketUpgrade(connection: NWConnection, key: String) {
+        let acceptKey = computeWebSocketAcceptKey(key)
+        let response = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: \(acceptKey)\r\n\r\n"
+        let responseData = Data(response.utf8)
+
+        connection.send(content: responseData, completion: .contentProcessed { [weak self] error in
+            guard let self else { return }
+            if let error {
+                self.logger.warning("WebSocket upgrade response failed: \(error.localizedDescription)")
+                connection.cancel()
+                return
+            }
+            self.registerWebSocketClient(connection)
+            self.receiveWebSocketFrames(connection)
+        })
+    }
+
+    /// Compute the Sec-WebSocket-Accept header value per RFC 6455.
+    private func computeWebSocketAcceptKey(_ clientKey: String) -> String {
+        let magic = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+        let combined = clientKey + magic
+        let data = Data(combined.utf8)
+
+        var digest = [UInt8](repeating: 0, count: Int(CC_SHA1_DIGEST_LENGTH))
+        data.withUnsafeBytes { buffer in
+            _ = CC_SHA1(buffer.baseAddress, CC_LONG(data.count), &digest)
+        }
+
+        return Data(digest).base64EncodedString()
+    }
+
+    // MARK: - WebSocket Frame Encoding/Decoding
+
+    /// Encode data into a WebSocket frame (server-to-client, no masking).
+    private func encodeWebSocketFrame(data: Data, opcode: UInt8) -> Data {
+        var frame = Data()
+        frame.append(0x80 | opcode) // FIN + opcode
+
+        let length = data.count
+        if length < 126 {
+            frame.append(UInt8(length))
+        } else if length < 65536 {
+            frame.append(126)
+            frame.append(UInt8((length >> 8) & 0xFF))
+            frame.append(UInt8(length & 0xFF))
+        } else {
+            frame.append(127)
+            for i in (0..<8).reversed() {
+                frame.append(UInt8((length >> (i * 8)) & 0xFF))
+            }
+        }
+
+        frame.append(data)
+        return frame
+    }
+
+    /// Receive and decode WebSocket frames from a client connection.
+    private func receiveWebSocketFrames(_ connection: NWConnection) {
+        // Read at least 2 bytes (minimum WebSocket frame header).
+        connection.receive(minimumIncompleteLength: 2, maximumLength: 1_048_576) { [weak self] content, _, isComplete, error in
+            guard let self else { return }
+
+            if let error {
+                self.logger.warning("WebSocket receive error: \(error.localizedDescription)")
+                self.removeWebSocketClient(connection)
+                connection.cancel()
+                return
+            }
+
+            guard let data = content, data.count >= 2 else {
+                if isComplete {
+                    self.removeWebSocketClient(connection)
+                    connection.cancel()
+                }
+                return
+            }
+
+            self.processWebSocketData(data, connection: connection)
+        }
+    }
+
+    /// Parse a WebSocket frame from raw TCP data.
+    private func processWebSocketData(_ data: Data, connection: NWConnection) {
+        guard data.count >= 2 else {
+            receiveWebSocketFrames(connection)
+            return
+        }
+
+        let firstByte = data[data.startIndex]
+        let secondByte = data[data.startIndex + 1]
+
+        let opcode = firstByte & 0x0F
+        let isMasked = (secondByte & 0x80) != 0
+        var payloadLength = UInt64(secondByte & 0x7F)
+        var offset = 2
+
+        // Handle extended payload lengths.
+        if payloadLength == 126 {
+            guard data.count >= offset + 2 else {
+                receiveWebSocketFrames(connection)
+                return
+            }
+            payloadLength = UInt64(data[data.startIndex + offset]) << 8 | UInt64(data[data.startIndex + offset + 1])
+            offset += 2
+        } else if payloadLength == 127 {
+            guard data.count >= offset + 8 else {
+                receiveWebSocketFrames(connection)
+                return
+            }
+            payloadLength = 0
+            for i in 0..<8 {
+                payloadLength = (payloadLength << 8) | UInt64(data[data.startIndex + offset + i])
+            }
+            offset += 8
+        }
+
+        // Read masking key if present.
+        var maskingKey: [UInt8] = []
+        if isMasked {
+            guard data.count >= offset + 4 else {
+                receiveWebSocketFrames(connection)
+                return
+            }
+            maskingKey = Array(data[(data.startIndex + offset)..<(data.startIndex + offset + 4)])
+            offset += 4
+        }
+
+        // Validate we have enough data for the payload.
+        let expectedEnd = offset + Int(payloadLength)
+        guard data.count >= expectedEnd else {
+            // Need more data - read the rest then process.
+            let remaining = expectedEnd - data.count
+            connection.receive(minimumIncompleteLength: remaining, maximumLength: remaining + 4096) { [weak self] moreContent, _, _, error in
+                guard let self else { return }
+                if let error {
+                    self.logger.warning("WebSocket continuation receive error: \(error.localizedDescription)")
+                    self.removeWebSocketClient(connection)
+                    connection.cancel()
+                    return
+                }
+                if let moreData = moreContent {
+                    var combined = data
+                    combined.append(moreData)
+                    self.processWebSocketData(combined, connection: connection)
+                } else {
+                    self.removeWebSocketClient(connection)
+                    connection.cancel()
+                }
+            }
+            return
+        }
+
+        // Extract and unmask payload.
+        var payload = Data(data[(data.startIndex + offset)..<(data.startIndex + expectedEnd)])
+        if isMasked {
+            for i in 0..<payload.count {
+                payload[payload.startIndex + i] ^= maskingKey[i % 4]
+            }
+        }
+
+        switch opcode {
+        case 0x01: // Text frame
+            handleWebSocketMessage(payload, from: connection)
+        case 0x08: // Close frame
+            // Send close frame back.
+            let closeFrame = encodeWebSocketFrame(data: Data(), opcode: 0x08)
+            connection.send(content: closeFrame, completion: .contentProcessed { [weak self] _ in
+                self?.removeWebSocketClient(connection)
+                connection.cancel()
+            })
+            return
+        case 0x09: // Ping
+            let pongFrame = encodeWebSocketFrame(data: payload, opcode: 0x0A)
+            connection.send(content: pongFrame, completion: .contentProcessed { _ in })
+        case 0x0A: // Pong - ignore
+            break
+        default:
+            logger.debug("Unhandled WebSocket opcode: \(opcode)")
+        }
+
+        // Continue receiving frames.
+        receiveWebSocketFrames(connection)
     }
 
     // MARK: - WebSocket Client Management
@@ -352,42 +528,7 @@ final class HTTPHookServer: @unchecked Sendable {
         }
     }
 
-    // MARK: - WebSocket Message Receiving
-
-    private func receiveWebSocketMessages(_ connection: NWConnection) {
-        connection.receiveMessage { [weak self] content, context, isComplete, error in
-            guard let self else { return }
-
-            if let error {
-                self.logger.warning("WebSocket receive error: \(error.localizedDescription)")
-                self.removeWebSocketClient(connection)
-                connection.cancel()
-                return
-            }
-
-            // Check for WebSocket close.
-            if let metadata = context?.protocolMetadata(definition: NWProtocolWebSocket.definition) as? NWProtocolWebSocket.Metadata {
-                if metadata.opcode == .close {
-                    self.removeWebSocketClient(connection)
-                    connection.cancel()
-                    return
-                }
-            }
-
-            if let data = content, !data.isEmpty {
-                self.handleWebSocketMessage(data, from: connection)
-            }
-
-            if isComplete {
-                self.removeWebSocketClient(connection)
-                connection.cancel()
-                return
-            }
-
-            // Continue receiving messages.
-            self.receiveWebSocketMessages(connection)
-        }
-    }
+    // MARK: - WebSocket Message Handling
 
     private func handleWebSocketMessage(_ data: Data, from connection: NWConnection) {
         do {
@@ -412,16 +553,10 @@ final class HTTPHookServer: @unchecked Sendable {
             return
         }
 
-        let metadata = NWProtocolWebSocket.Metadata(opcode: .text)
-        let context = NWConnection.ContentContext(
-            identifier: "websocket",
-            metadata: [metadata]
-        )
+        let frame = encodeWebSocketFrame(data: data, opcode: 0x01) // text frame
 
         connection.send(
-            content: data,
-            contentContext: context,
-            isComplete: true,
+            content: frame,
             completion: .contentProcessed { [weak self] error in
                 if let error {
                     self?.logger.warning("WebSocket send error: \(error.localizedDescription)")

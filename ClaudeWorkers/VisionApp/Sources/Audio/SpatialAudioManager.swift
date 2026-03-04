@@ -33,18 +33,18 @@ final class SpatialAudioManager {
     ///
     /// For MVP, if the audio file is not present in the bundle, audio
     /// functionality is silently disabled.
-    func loadAudioResources() {
+    func loadAudioResources() async {
         guard !isAudioLoaded else { return }
 
         do {
             // Attempt to load a typing sound from the bundle.
             // In production, this would be a subtle keyboard click sound file.
-            typingAudioResource = try AudioFileResource.load(
+            typingAudioResource = try await AudioFileResource(
                 named: "typing_keyboard",
-                in: nil,
-                inputMode: .spatial,
-                loadingStrategy: .preload,
-                shouldLoop: true
+                configuration: AudioFileResource.Configuration(
+                    loadingStrategy: .preload,
+                    shouldLoop: true
+                )
             )
             isAudioLoaded = true
             Self.logger.info("Loaded typing audio resource")
@@ -64,7 +64,7 @@ final class SpatialAudioManager {
         let entityId = ObjectIdentifier(entity)
         guard !activeTypingSounds.contains(entityId) else { return }
 
-        loadAudioResources()
+        // Audio resources are loaded asynchronously via setup(). If not yet loaded, skip.
 
         // Add spatial audio component for positional sound
         if entity.components[SpatialAudioComponent.self] == nil {
@@ -79,7 +79,7 @@ final class SpatialAudioManager {
         if let resource = typingAudioResource {
             entity.playAudio(resource)
             activeTypingSounds.insert(entityId)
-            Self.logger.debug("Started typing audio for entity \(entityId)")
+            Self.logger.debug("Started typing audio for entity \(String(describing: entityId))")
         }
     }
 
@@ -91,7 +91,7 @@ final class SpatialAudioManager {
 
         entity.stopAllAudio()
         activeTypingSounds.remove(entityId)
-        Self.logger.debug("Stopped typing audio for entity \(entityId)")
+        Self.logger.debug("Stopped typing audio for entity \(String(describing: entityId))")
     }
 
     /// Stops all active typing sounds, including stopping audio playback on entities.

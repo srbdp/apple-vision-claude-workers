@@ -25,7 +25,7 @@ struct ClaudeWorkersApp: App {
 
     // MARK: - Body
 
-    var body: some Scene {
+    var body: some SwiftUI.Scene {
         WindowGroup {
             ContentView()
                 .environment(workerManager)
