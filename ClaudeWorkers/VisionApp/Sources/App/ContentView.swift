@@ -24,6 +24,10 @@ struct ContentView: View {
         category: "ContentView"
     )
 
+    #if DEBUG
+    @State private var debugStateIndex: Int = 0
+    #endif
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -32,6 +36,10 @@ struct ContentView: View {
                 workerListSection
                 Divider()
                 controlsFooter
+                #if DEBUG
+                Divider()
+                debugControlsSection
+                #endif
             }
             .navigationTitle("Claude Workers")
             .toolbar {
@@ -165,6 +173,134 @@ struct ContentView: View {
         }
         .padding()
     }
+
+    // MARK: - Debug Controls
+
+    #if DEBUG
+    private var debugControlsSection: some View {
+        VStack(spacing: 10) {
+            Text("Debug Controls")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 8) {
+                Button {
+                    let position = SIMD3<Float>(0, 0.75, -1.5)
+                    immersiveViewModel.placeWorker(at: position)
+                    Self.logger.info("Debug: placed test worker at (0, 0.75, -1.5)")
+                } label: {
+                    Label("Place Worker", systemImage: "plus.circle")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(!immersiveViewModel.isImmersiveSpaceOpen)
+
+                Button {
+                    let sessionId = "debug-session-\(UUID().uuidString.prefix(8))"
+                    let session = SessionInfo(
+                        id: sessionId,
+                        agentName: "Debug Agent",
+                        projectPath: "/tmp/test-project",
+                        state: .idle,
+                        currentTool: "Bash",
+                        terminalLines: [
+                            "$ claude \"Hello from debug session\"",
+                            "Starting Claude Code...",
+                            "> Running Bash: npm test",
+                            "PASS  src/app.test.ts",
+                            "Tests: 12 passed, 12 total"
+                        ]
+                    )
+                    workerManager.allSessions[sessionId] = session
+                    Self.logger.info("Debug: injected mock session \(sessionId)")
+                } label: {
+                    Label("Mock Session", systemImage: "doc.badge.plus")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+
+            HStack(spacing: 8) {
+                Button {
+                    let allStates = AgentState.allCases
+                    guard !immersiveViewModel.workers.isEmpty else {
+                        Self.logger.warning("Debug: no workers to cycle state on")
+                        return
+                    }
+                    let workerId = immersiveViewModel.workers.keys.sorted(by: {
+                        $0.uuidString < $1.uuidString
+                    }).first!
+                    let nextState = allStates[debugStateIndex % allStates.count]
+                    immersiveViewModel.updateWorkerState(
+                        workerId,
+                        state: nextState,
+                        tool: nextState == .typing ? "Edit" : nextState == .reading ? "Read" : nil
+                    )
+                    debugStateIndex += 1
+                    Self.logger.info("Debug: cycled worker to state \(nextState.rawValue)")
+                } label: {
+                    Label("Cycle State", systemImage: "arrow.triangle.2.circlepath")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(immersiveViewModel.workers.isEmpty)
+
+                Button {
+                    guard let firstWorkerId = immersiveViewModel.workers.keys.sorted(by: {
+                        $0.uuidString < $1.uuidString
+                    }).first,
+                    let firstSessionId = workerManager.allSessions.keys.sorted().first else {
+                        Self.logger.warning("Debug: need both a worker and a session to assign")
+                        return
+                    }
+                    immersiveViewModel.assignSession(firstSessionId, to: firstWorkerId)
+                    // Feed terminal lines from the session
+                    if let session = workerManager.allSessions[firstSessionId] {
+                        immersiveViewModel.updateTerminalLines(
+                            firstWorkerId,
+                            lines: session.terminalLines
+                        )
+                    }
+                    Self.logger.info("Debug: assigned session \(firstSessionId) to first worker")
+                } label: {
+                    Label("Assign First", systemImage: "link")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(
+                    immersiveViewModel.workers.isEmpty ||
+                    workerManager.allSessions.isEmpty
+                )
+            }
+
+            // Current state display
+            if let firstWorker = immersiveViewModel.workers.values.first {
+                HStack(spacing: 6) {
+                    Image(systemName: firstWorker.agentState.sfSymbolName)
+                        .foregroundStyle(
+                            Color(hex: firstWorker.agentState.badgeColorHex) ?? .gray
+                        )
+                    Text(firstWorker.agentState.displayLabel)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    if let tool = firstWorker.currentTool {
+                        Text("(\(tool))")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            }
+        }
+        .padding()
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .padding(.horizontal)
+        .padding(.bottom, 8)
+    }
+    #endif
 
     // MARK: - Actions
 
