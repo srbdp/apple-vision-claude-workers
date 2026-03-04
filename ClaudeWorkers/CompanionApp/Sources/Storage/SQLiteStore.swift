@@ -94,9 +94,16 @@ final class SQLiteStore: Sendable {
         try execute(eventsIndexSQL)
     }
 
+    /// Maximum number of retries for transient SQLite errors (SQLITE_BUSY).
+    private let maxRetries = 3
+
+    /// Delay between retries in microseconds (50ms).
+    private let retryDelayMicroseconds: useconds_t = 50_000
+
     // MARK: - Public API
 
     /// Insert a hook event into the events table.
+    /// Retries on transient SQLITE_BUSY errors.
     func insertEvent(_ event: HookEventRecord) throws {
         try queue.sync {
             let sql = """
@@ -125,13 +132,12 @@ final class SQLiteStore: Sendable {
             Self.bindOptionalText(stmt, 9, event.parentAgentId)
             sqlite3_bind_double(stmt, 10, event.timestamp)
 
-            guard sqlite3_step(stmt) == SQLITE_DONE else {
-                throw sqliteError("step insertEvent")
-            }
+            try stepWithRetry(stmt, context: "insertEvent")
         }
     }
 
     /// Insert or update a session record.
+    /// Retries on transient SQLITE_BUSY errors.
     func updateSession(_ session: SessionRecord) throws {
         try queue.sync {
             let sql = """
@@ -155,9 +161,7 @@ final class SQLiteStore: Sendable {
             Self.bindOptionalText(stmt, 8, session.currentTool)
             sqlite3_bind_int(stmt, 9, session.isSubagent ? 1 : 0)
 
-            guard sqlite3_step(stmt) == SQLITE_DONE else {
-                throw sqliteError("step updateSession")
-            }
+            try stepWithRetry(stmt, context: "updateSession")
         }
     }
 
@@ -200,6 +204,25 @@ final class SQLiteStore: Sendable {
     }
 
     // MARK: - Private Helpers
+
+    /// Executes sqlite3_step with retry logic for transient SQLITE_BUSY errors.
+    /// - Parameters:
+    ///   - stmt: The prepared statement to step.
+    ///   - context: A label for logging which operation is being retried.
+    private func stepWithRetry(_ stmt: OpaquePointer?, context: String) throws {
+        for attempt in 0...maxRetries {
+            let result = sqlite3_step(stmt)
+            if result == SQLITE_DONE {
+                return
+            } else if result == SQLITE_BUSY && attempt < maxRetries {
+                logger.info("SQLite busy during \(context), retrying (attempt \(attempt + 1)/\(self.maxRetries))")
+                sqlite3_reset(stmt)
+                usleep(retryDelayMicroseconds)
+            } else {
+                throw sqliteError("step \(context)")
+            }
+        }
+    }
 
     /// The SQLITE_TRANSIENT destructor constant, telling SQLite to copy bound values.
     private static let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)

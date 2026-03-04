@@ -8,7 +8,7 @@ import ClaudeWorkersShared
 /// and maps session events to placed workers in the `ImmersiveViewModel`.
 @Observable
 @MainActor
-final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
+final class WorkerManager: EventStreamDelegate {
 
     // MARK: - Properties
 
@@ -20,6 +20,9 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
 
     /// Whether currently trying to connect.
     var isConnecting: Bool = false
+
+    /// Whether the client is attempting to reconnect after a disconnect.
+    var isReconnecting: Bool = false
 
     /// The hostname of the connected Mac companion.
     var companionHostName: String = ""
@@ -53,6 +56,9 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
     /// Discovery task.
     private var discoveryTask: Task<Void, Never>?
 
+    /// Discovery timeout in seconds.
+    private let discoveryTimeout: TimeInterval = 10
+
     private static let logger = Logger(
         subsystem: "com.claudeworkers.vision",
         category: "WorkerManager"
@@ -64,15 +70,22 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
     func discoverAndConnect() async {
         guard !isConnecting else { return }
         isConnecting = true
+        isReconnecting = false
         lastError = nil
 
         Self.logger.info("Starting companion discovery")
 
         let stream = bonjourDiscovery.startDiscovery()
 
-        // Take the first discovered service and connect
+        // Take the first discovered service and connect, with a timeout
         discoveryTask?.cancel()
         discoveryTask = Task {
+            // Race discovery against a timeout
+            let timeoutTask = Task {
+                try await Task.sleep(for: .seconds(discoveryTimeout))
+            }
+
+            var didConnect = false
             for await service in stream {
                 Self.logger.info("Found companion: \(service.name) at \(service.host):\(service.port)")
 
@@ -84,6 +97,7 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
                 do {
                     try await connect(to: wsURL, hostName: service.name)
                     bonjourDiscovery.stopDiscovery()
+                    didConnect = true
                     break
                 } catch {
                     Self.logger.error("Failed to connect to \(service.name): \(error.localizedDescription)")
@@ -91,12 +105,23 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
                 }
             }
 
+            timeoutTask.cancel()
+
             await MainActor.run {
-                if !self.isConnected {
-                    self.lastError = "No companion found on the network"
+                if !didConnect && !self.isConnected {
+                    self.lastError = "No companion found on the network. Make sure the Companion app is running on your Mac."
+                    Self.logger.warning("Discovery timed out after \(self.discoveryTimeout)s")
                 }
                 self.isConnecting = false
             }
+        }
+
+        // Start a parallel timeout that cancels discovery if nothing is found
+        Task {
+            try? await Task.sleep(for: .seconds(discoveryTimeout))
+            guard !isConnected, isConnecting else { return }
+            bonjourDiscovery.stopDiscovery()
+            Self.logger.warning("Discovery timeout — stopping Bonjour search")
         }
     }
 
@@ -293,6 +318,7 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
     nonisolated func eventStreamDidConnect(_ stream: any EventStreamProvider) {
         Task { @MainActor in
             self.isConnected = true
+            self.isReconnecting = false
             self.lastError = nil
             Self.logger.info("EventStream connected")
         }
@@ -301,8 +327,9 @@ final class WorkerManager: EventStreamDelegate, @unchecked Sendable {
     nonisolated func eventStreamDidDisconnect(_ stream: any EventStreamProvider) {
         Task { @MainActor in
             self.isConnected = false
-            self.lastError = "Disconnected from companion"
-            Self.logger.warning("EventStream disconnected")
+            self.isReconnecting = true
+            self.lastError = "Disconnected from companion. Reconnecting..."
+            Self.logger.warning("EventStream disconnected — will auto-reconnect")
         }
     }
 }

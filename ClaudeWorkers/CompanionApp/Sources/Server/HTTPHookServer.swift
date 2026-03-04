@@ -17,12 +17,19 @@ import ClaudeWorkersShared
 final class HTTPHookServer: @unchecked Sendable {
 
     // MARK: - Thread Safety
-    // `webSocketClients` is protected by `clientLock`.
-    // `listener` is only mutated in `start()` and `stop()`, which are called
-    // from the main actor via SessionManager. The NWListener callbacks run on
-    // the global queue but only read `self` properties or call thread-safe methods.
-    // Handler closures (`onEvent`, `onClientCountChanged`, `sessionListProvider`)
-    // are set once during setup and never mutated after server start.
+    // This class is @unchecked Sendable because NWListener and NWConnection are not
+    // Sendable, yet callbacks fire on background queues while the class is owned by
+    // @MainActor SessionManager.
+    //
+    // Mutable state protection:
+    // - `webSocketClients`: Protected by `clientLock` (NSLock). All reads and writes
+    //   go through `clientLock.lock()`/`unlock()` or `clientLock.withLock {}`.
+    // - `listener`: Only mutated in `start()` and `stop()`, which are called
+    //   sequentially from the main actor via SessionManager.
+    // - `onEvent`, `onClientCountChanged`, `sessionListProvider`: Set once during
+    //   setup before `start()` is called. Never mutated after server start.
+    // - `jsonEncoder`, `jsonDecoder`, `port`, `bonjourAdvertiser`, `logger`:
+    //   Immutable after init.
 
     // MARK: - Types
 
@@ -131,7 +138,10 @@ final class HTTPHookServer: @unchecked Sendable {
                 content: frame,
                 completion: .contentProcessed { [weak self] error in
                     if let error {
-                        self?.logger.warning("Broadcast send error: \(error.localizedDescription)")
+                        self?.logger.warning("Broadcast send error to client: \(error.localizedDescription)")
+                        // Remove failed client so it doesn't block future broadcasts
+                        self?.removeWebSocketClient(client)
+                        client.cancel()
                     }
                 }
             )
@@ -261,7 +271,8 @@ final class HTTPHookServer: @unchecked Sendable {
         case ("POST", "/events"):
             handlePostEvent(body: body, connection: connection)
         case ("GET", "/health"):
-            sendHTTPResponse(connection, statusCode: 200, body: "{\"status\":\"ok\"}")
+            let clientCount = connectedClientCount
+            sendHTTPResponse(connection, statusCode: 200, body: "{\"status\":\"ok\",\"clients\":\(clientCount)}")
         case ("GET", "/stream"):
             sendHTTPResponse(connection, statusCode: 426, body: "Upgrade to WebSocket required")
         default:
@@ -270,22 +281,46 @@ final class HTTPHookServer: @unchecked Sendable {
     }
 
     private func handlePostEvent(body: Data?, connection: NWConnection) {
-        guard let body else {
-            sendHTTPResponse(connection, statusCode: 400, body: "Missing request body")
+        guard let body, !body.isEmpty else {
+            sendHTTPResponse(connection, statusCode: 400, body: "{\"error\":\"Missing or empty request body\"}")
             return
         }
 
         do {
             let event = try jsonDecoder.decode(HookEvent.self, from: body)
+
+            // Validate required fields
+            guard !event.sessionId.isEmpty else {
+                logger.warning("Received hook event with empty sessionId")
+                sendHTTPResponse(connection, statusCode: 400, body: "{\"error\":\"Missing required field: sessionId\"}")
+                return
+            }
+
             logger.info("Received hook event: \(event.eventType.rawValue) for session \(event.sessionId)")
 
             onEvent?(event)
             broadcast(.hookEvent(event))
 
             sendHTTPResponse(connection, statusCode: 200, body: "{\"received\":true}")
+        } catch let error as DecodingError {
+            let detail: String
+            switch error {
+            case .keyNotFound(let key, _):
+                detail = "Missing required field: \(key.stringValue)"
+            case .typeMismatch(let type, let context):
+                detail = "Type mismatch for \(context.codingPath.map(\.stringValue).joined(separator: ".")): expected \(type)"
+            case .valueNotFound(_, let context):
+                detail = "Null value for \(context.codingPath.map(\.stringValue).joined(separator: "."))"
+            case .dataCorrupted(let context):
+                detail = "Corrupted data: \(context.debugDescription)"
+            @unknown default:
+                detail = error.localizedDescription
+            }
+            logger.warning("Failed to decode hook event: \(detail)")
+            sendHTTPResponse(connection, statusCode: 400, body: "{\"error\":\"\(detail)\"}")
         } catch {
-            logger.error("Failed to decode hook event: \(error.localizedDescription)")
-            sendHTTPResponse(connection, statusCode: 400, body: "Invalid JSON: \(error.localizedDescription)")
+            logger.warning("Failed to decode hook event: \(error.localizedDescription)")
+            sendHTTPResponse(connection, statusCode: 400, body: "{\"error\":\"\(error.localizedDescription)\"}")
         }
     }
 

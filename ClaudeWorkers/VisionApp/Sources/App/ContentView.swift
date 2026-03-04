@@ -70,27 +70,49 @@ struct ContentView: View {
 
     // MARK: - Subviews
 
+    /// Color for the connection status dot: green = connected, yellow = reconnecting, red = disconnected.
+    private var connectionStatusColor: Color {
+        if workerManager.isConnected {
+            return .green
+        } else if workerManager.isReconnecting || workerManager.isConnecting {
+            return .yellow
+        } else {
+            return .red
+        }
+    }
+
+    /// Text describing the current connection state.
+    private var connectionStatusText: String {
+        if workerManager.isConnected {
+            return "Connected to \(workerManager.companionHostName)"
+        } else if workerManager.isReconnecting {
+            return "Reconnecting..."
+        } else if workerManager.isConnecting {
+            return "Searching for companion..."
+        } else {
+            return "Not Connected"
+        }
+    }
+
     private var connectionStatusHeader: some View {
         VStack(spacing: 12) {
             HStack(spacing: 10) {
                 Circle()
-                    .fill(workerManager.isConnected ? Color.green : Color.red)
+                    .fill(connectionStatusColor)
                     .frame(width: 10, height: 10)
 
-                Text(workerManager.isConnected
-                     ? "Connected to \(workerManager.companionHostName)"
-                     : "Not Connected")
+                Text(connectionStatusText)
                     .font(.headline)
 
                 Spacer()
 
-                if workerManager.isConnecting {
+                if workerManager.isConnecting || workerManager.isReconnecting {
                     ProgressView()
                         .scaleEffect(0.8)
                 }
             }
 
-            if !workerManager.isConnected {
+            if !workerManager.isConnected && !workerManager.isReconnecting {
                 Button {
                     Task {
                         await workerManager.discoverAndConnect()
