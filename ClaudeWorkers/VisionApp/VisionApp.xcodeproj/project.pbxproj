@@ -1,0 +1,462 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0FEDAAB25685F9CC87D31EAA /* WorkerManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F918583F2BFE7CD1DFB718E /* WorkerManager.swift */; };
+		16EDBF7E3686D4B869A9F083 /* SessionPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2EDDC84366CFF8BAE25A6C9 /* SessionPickerView.swift */; };
+		1EC5E18B93997812C4B318D1 /* TerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BB88260CE1CB9D36FD7795 /* TerminalView.swift */; };
+		22B94273C028E57135895BFB /* MonitorEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CB61D0C93248DE29A2D6468 /* MonitorEntity.swift */; };
+		4867674908924F38931BBED0 /* PlaneDetectionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 455075D7D6FBF4BE4CE3A154 /* PlaneDetectionManager.swift */; };
+		5063AE2554131A9FDEFE558A /* ImmersiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C220698DB5A8686011710B /* ImmersiveView.swift */; };
+		5B76EFD5FB7AD0BC28B8310C /* ClaudeWorkersApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDA8E2D742B6BDFB980E9CFC /* ClaudeWorkersApp.swift */; };
+		7742B9DE405668B8CCDB7DAD /* SpatialAudioManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16518CB21C22B81F3F2AD2C6 /* SpatialAudioManager.swift */; };
+		7E5B7F7ADBD23BB846E1D7DF /* ClaudeWorkersShared in Frameworks */ = {isa = PBXBuildFile; productRef = 2800A0AEB07103D00C161B53 /* ClaudeWorkersShared */; };
+		86067B5A608EFE295F15B9BA /* ImmersiveViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7D3F6F06B850C7DAD914638 /* ImmersiveViewModel.swift */; };
+		961902BF9A088F2A7B0F5A84 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6606E200C90533F4198A94D3 /* ContentView.swift */; };
+		99F36F7E2856E6B731D93C8C /* WebSocketClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA84A6218FABEF7964E045FF /* WebSocketClient.swift */; };
+		CB241B0C138E96BA638F20D7 /* BonjourDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8D7ED695DC7B53B8D1B256 /* BonjourDiscovery.swift */; };
+		CE469B50132FE6810DB9BB12 /* StatusBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5A1A89BD6E72F943D2478E /* StatusBadgeView.swift */; };
+		D31622496285E48ECFEDCC51 /* WorkerStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8431B9986817174848BDC94 /* WorkerStation.swift */; };
+		D37C9F407EB3FC48AD3462D9 /* WorldAnchorManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B169CF135A603C34F229C0DE /* WorldAnchorManager.swift */; };
+		E05D8AE593B84B9BDA99446B /* WorkerDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C44BE73E29924B3A83489C /* WorkerDetailView.swift */; };
+		F608E90287BA145B443EB35B /* CharacterEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AA8FDD1E4A68A17E6CB2CD8 /* CharacterEntity.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		07007AA0CA14A1584DD02811 /* ClaudeWorkersShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ClaudeWorkersShared; path = ../ClaudeWorkersShared; sourceTree = SOURCE_ROOT; };
+		16518CB21C22B81F3F2AD2C6 /* SpatialAudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialAudioManager.swift; sourceTree = "<group>"; };
+		1F918583F2BFE7CD1DFB718E /* WorkerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerManager.swift; sourceTree = "<group>"; };
+		332DB7F40523082FDCA8A947 /* VisionApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VisionApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3B5A1A89BD6E72F943D2478E /* StatusBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadgeView.swift; sourceTree = "<group>"; };
+		3CB61D0C93248DE29A2D6468 /* MonitorEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorEntity.swift; sourceTree = "<group>"; };
+		455075D7D6FBF4BE4CE3A154 /* PlaneDetectionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaneDetectionManager.swift; sourceTree = "<group>"; };
+		50C44BE73E29924B3A83489C /* WorkerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerDetailView.swift; sourceTree = "<group>"; };
+		51C220698DB5A8686011710B /* ImmersiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveView.swift; sourceTree = "<group>"; };
+		6606E200C90533F4198A94D3 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		6AA8FDD1E4A68A17E6CB2CD8 /* CharacterEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CharacterEntity.swift; sourceTree = "<group>"; };
+		71BB88260CE1CB9D36FD7795 /* TerminalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalView.swift; sourceTree = "<group>"; };
+		AF8D7ED695DC7B53B8D1B256 /* BonjourDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonjourDiscovery.swift; sourceTree = "<group>"; };
+		B169CF135A603C34F229C0DE /* WorldAnchorManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldAnchorManager.swift; sourceTree = "<group>"; };
+		BA84A6218FABEF7964E045FF /* WebSocketClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSocketClient.swift; sourceTree = "<group>"; };
+		DDA8E2D742B6BDFB980E9CFC /* ClaudeWorkersApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeWorkersApp.swift; sourceTree = "<group>"; };
+		E2EDDC84366CFF8BAE25A6C9 /* SessionPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPickerView.swift; sourceTree = "<group>"; };
+		E8431B9986817174848BDC94 /* WorkerStation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerStation.swift; sourceTree = "<group>"; };
+		F7D3F6F06B850C7DAD914638 /* ImmersiveViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveViewModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C3CDF022F296572F8E32BD0A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E5B7F7ADBD23BB846E1D7DF /* ClaudeWorkersShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1CC751817623153F05676CBF /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				1F918583F2BFE7CD1DFB718E /* WorkerManager.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		2667E95C39A6B0F147126355 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				DE2CE8008DE8B345A993B4F2 /* App */,
+				E17C2A339F022C40A05E0884 /* ARKit */,
+				B8C1F20100F34875754469C2 /* Audio */,
+				5FF15411A580539552A6C736 /* Entities */,
+				3F99203EBFB6C3E85A6BD330 /* Immersive */,
+				6EC32F34D874B0D84318BB23 /* Networking */,
+				1CC751817623153F05676CBF /* ViewModels */,
+				39D1683E9FB01431EBF4137D /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		3579EED8BE17EC59352CCDEB /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				07007AA0CA14A1584DD02811 /* ClaudeWorkersShared */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		39D1683E9FB01431EBF4137D /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				E2EDDC84366CFF8BAE25A6C9 /* SessionPickerView.swift */,
+				3B5A1A89BD6E72F943D2478E /* StatusBadgeView.swift */,
+				71BB88260CE1CB9D36FD7795 /* TerminalView.swift */,
+				50C44BE73E29924B3A83489C /* WorkerDetailView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		3F99203EBFB6C3E85A6BD330 /* Immersive */ = {
+			isa = PBXGroup;
+			children = (
+				51C220698DB5A8686011710B /* ImmersiveView.swift */,
+				F7D3F6F06B850C7DAD914638 /* ImmersiveViewModel.swift */,
+			);
+			path = Immersive;
+			sourceTree = "<group>";
+		};
+		5FF15411A580539552A6C736 /* Entities */ = {
+			isa = PBXGroup;
+			children = (
+				6AA8FDD1E4A68A17E6CB2CD8 /* CharacterEntity.swift */,
+				3CB61D0C93248DE29A2D6468 /* MonitorEntity.swift */,
+				E8431B9986817174848BDC94 /* WorkerStation.swift */,
+			);
+			path = Entities;
+			sourceTree = "<group>";
+		};
+		6EC32F34D874B0D84318BB23 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				AF8D7ED695DC7B53B8D1B256 /* BonjourDiscovery.swift */,
+				BA84A6218FABEF7964E045FF /* WebSocketClient.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		7FEBB3870161EA4276279922 = {
+			isa = PBXGroup;
+			children = (
+				3579EED8BE17EC59352CCDEB /* Packages */,
+				2667E95C39A6B0F147126355 /* Sources */,
+				BDF9C9D9AD2EC761FD7E9C63 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B8C1F20100F34875754469C2 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				16518CB21C22B81F3F2AD2C6 /* SpatialAudioManager.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		BDF9C9D9AD2EC761FD7E9C63 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				332DB7F40523082FDCA8A947 /* VisionApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DE2CE8008DE8B345A993B4F2 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DDA8E2D742B6BDFB980E9CFC /* ClaudeWorkersApp.swift */,
+				6606E200C90533F4198A94D3 /* ContentView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		E17C2A339F022C40A05E0884 /* ARKit */ = {
+			isa = PBXGroup;
+			children = (
+				455075D7D6FBF4BE4CE3A154 /* PlaneDetectionManager.swift */,
+				B169CF135A603C34F229C0DE /* WorldAnchorManager.swift */,
+			);
+			path = ARKit;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		40D3C6877374FCDC5FB1B958 /* VisionApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A6C19C8588F39A20E26452DE /* Build configuration list for PBXNativeTarget "VisionApp" */;
+			buildPhases = (
+				C015186AA354F1A61ADE9631 /* Sources */,
+				C3CDF022F296572F8E32BD0A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VisionApp;
+			packageProductDependencies = (
+				2800A0AEB07103D00C161B53 /* ClaudeWorkersShared */,
+			);
+			productName = VisionApp;
+			productReference = 332DB7F40523082FDCA8A947 /* VisionApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		53EBB30A9AE2B37D7E674DFA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1620;
+				TargetAttributes = {
+					40D3C6877374FCDC5FB1B958 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 4845883F62D97D836CEBA101 /* Build configuration list for PBXProject "VisionApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7FEBB3870161EA4276279922;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				EB9D41AD9C0D620048FC25D1 /* XCLocalSwiftPackageReference "../ClaudeWorkersShared" */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				40D3C6877374FCDC5FB1B958 /* VisionApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C015186AA354F1A61ADE9631 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CB241B0C138E96BA638F20D7 /* BonjourDiscovery.swift in Sources */,
+				F608E90287BA145B443EB35B /* CharacterEntity.swift in Sources */,
+				5B76EFD5FB7AD0BC28B8310C /* ClaudeWorkersApp.swift in Sources */,
+				961902BF9A088F2A7B0F5A84 /* ContentView.swift in Sources */,
+				5063AE2554131A9FDEFE558A /* ImmersiveView.swift in Sources */,
+				86067B5A608EFE295F15B9BA /* ImmersiveViewModel.swift in Sources */,
+				22B94273C028E57135895BFB /* MonitorEntity.swift in Sources */,
+				4867674908924F38931BBED0 /* PlaneDetectionManager.swift in Sources */,
+				16EDBF7E3686D4B869A9F083 /* SessionPickerView.swift in Sources */,
+				7742B9DE405668B8CCDB7DAD /* SpatialAudioManager.swift in Sources */,
+				CE469B50132FE6810DB9BB12 /* StatusBadgeView.swift in Sources */,
+				1EC5E18B93997812C4B318D1 /* TerminalView.swift in Sources */,
+				99F36F7E2856E6B731D93C8C /* WebSocketClient.swift in Sources */,
+				E05D8AE593B84B9BDA99446B /* WorkerDetailView.swift in Sources */,
+				0FEDAAB25685F9CC87D31EAA /* WorkerManager.swift in Sources */,
+				D31622496285E48ECFEDCC51 /* WorkerStation.swift in Sources */,
+				D37C9F407EB3FC48AD3462D9 /* WorldAnchorManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3026032FF54A06D371A5644F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Debug;
+		};
+		AE080783B5D82D98403699B9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHandTrackingUsageDescription = "Claude Workers uses hand tracking for gesture-based interaction with virtual workers.";
+				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Claude Workers uses world sensing to place virtual workers on real surfaces in your room.";
+				INFOPLIST_KEY_UIApplicationPreferredDefaultSceneSessionRole = UIWindowSceneSessionRoleApplication;
+				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.claudeworkers.vision;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+			};
+			name = Release;
+		};
+		EEF8F681705E109BB136658F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = xros;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Release;
+		};
+		F3032F162792B6AB1645D916 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHandTrackingUsageDescription = "Claude Workers uses hand tracking for gesture-based interaction with virtual workers.";
+				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Claude Workers uses world sensing to place virtual workers on real surfaces in your room.";
+				INFOPLIST_KEY_UIApplicationPreferredDefaultSceneSessionRole = UIWindowSceneSessionRoleApplication;
+				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.claudeworkers.vision;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4845883F62D97D836CEBA101 /* Build configuration list for PBXProject "VisionApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3026032FF54A06D371A5644F /* Debug */,
+				EEF8F681705E109BB136658F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A6C19C8588F39A20E26452DE /* Build configuration list for PBXNativeTarget "VisionApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3032F162792B6AB1645D916 /* Debug */,
+				AE080783B5D82D98403699B9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		EB9D41AD9C0D620048FC25D1 /* XCLocalSwiftPackageReference "../ClaudeWorkersShared" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../ClaudeWorkersShared;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2800A0AEB07103D00C161B53 /* ClaudeWorkersShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ClaudeWorkersShared;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 53EBB30A9AE2B37D7E674DFA /* Project object */;
+}

@@ -1,0 +1,422 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		196D22E89FF9324F704BBB7C /* BonjourAdvertiser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EC5A12416EEE027D754F29E /* BonjourAdvertiser.swift */; };
+		48337C29D27E1479AA80339A /* CompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8A262635D6C9362D3FA2A6B /* CompanionApp.swift */; };
+		4C1826BA480344C8D8A70438 /* HooksConfigurator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162E56A27A70CAF314C3A587 /* HooksConfigurator.swift */; };
+		516040DD8C5BCE48CCC7F9EB /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DBD04DFCFA43122125F0482 /* AppDelegate.swift */; };
+		526E77419E0E58032CB0AB33 /* HTTPHookServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E44AB1D50785B233529A3EBD /* HTTPHookServer.swift */; };
+		5E1256A1F88244443B1B0B5C /* SessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89FE7E13A13ADAAD89305061 /* SessionManager.swift */; };
+		721DB3B5A00671EC92019029 /* SQLiteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44944CC63D40AEA121DF521B /* SQLiteStore.swift */; };
+		93F90D2E167C8C1D0F4817FC /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FF0CBAE646DB8A8F0C2345 /* MenuBarView.swift */; };
+		B8AC12449E1DC8F1D5658EC7 /* ClaudeFileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = D920BC3672AF7B0CA7FC6170 /* ClaudeFileWatcher.swift */; };
+		BD235AF1D4DA1DD153F4DAB9 /* ClaudeWorkersShared in Frameworks */ = {isa = PBXBuildFile; productRef = 801A8A94BDE5A6FDE5083FC9 /* ClaudeWorkersShared */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		162E56A27A70CAF314C3A587 /* HooksConfigurator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HooksConfigurator.swift; sourceTree = "<group>"; };
+		2EC5A12416EEE027D754F29E /* BonjourAdvertiser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BonjourAdvertiser.swift; sourceTree = "<group>"; };
+		32FE62778664A69D32891CD0 /* ClaudeWorkersShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ClaudeWorkersShared; path = ../ClaudeWorkersShared; sourceTree = SOURCE_ROOT; };
+		44944CC63D40AEA121DF521B /* SQLiteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStore.swift; sourceTree = "<group>"; };
+		57FF0CBAE646DB8A8F0C2345 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		5DBD04DFCFA43122125F0482 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		89FE7E13A13ADAAD89305061 /* SessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionManager.swift; sourceTree = "<group>"; };
+		B8A262635D6C9362D3FA2A6B /* CompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompanionApp.swift; sourceTree = "<group>"; };
+		C449D56F9BE8FDABD585E52F /* CompanionApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CompanionApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D920BC3672AF7B0CA7FC6170 /* ClaudeFileWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeFileWatcher.swift; sourceTree = "<group>"; };
+		E44AB1D50785B233529A3EBD /* HTTPHookServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPHookServer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4A8382AA5D5E458BC26E4781 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BD235AF1D4DA1DD153F4DAB9 /* ClaudeWorkersShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		052725874AE5D42D8EC8640C /* App */ = {
+			isa = PBXGroup;
+			children = (
+				5DBD04DFCFA43122125F0482 /* AppDelegate.swift */,
+				B8A262635D6C9362D3FA2A6B /* CompanionApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		19AB9126511A20B9966AB2E0 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				052725874AE5D42D8EC8640C /* App */,
+				3D00F3F6533053A449C7A714 /* FileWatcher */,
+				681982C8303EEA16BA811503 /* Hooks */,
+				9F17F59BE0651E0CB0FA5EBA /* Server */,
+				E3B85D087E7A1C67F280BDA3 /* Storage */,
+				551B4F5BC0F1C1D8E5A3F62A /* ViewModels */,
+				688E6EAEB9ACEA22FB6DAC47 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		3D00F3F6533053A449C7A714 /* FileWatcher */ = {
+			isa = PBXGroup;
+			children = (
+				D920BC3672AF7B0CA7FC6170 /* ClaudeFileWatcher.swift */,
+			);
+			path = FileWatcher;
+			sourceTree = "<group>";
+		};
+		551B4F5BC0F1C1D8E5A3F62A /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				89FE7E13A13ADAAD89305061 /* SessionManager.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		59FC5FBA59CB7F34F66F26DC /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				32FE62778664A69D32891CD0 /* ClaudeWorkersShared */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		681982C8303EEA16BA811503 /* Hooks */ = {
+			isa = PBXGroup;
+			children = (
+				162E56A27A70CAF314C3A587 /* HooksConfigurator.swift */,
+			);
+			path = Hooks;
+			sourceTree = "<group>";
+		};
+		688E6EAEB9ACEA22FB6DAC47 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				57FF0CBAE646DB8A8F0C2345 /* MenuBarView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		9F17F59BE0651E0CB0FA5EBA /* Server */ = {
+			isa = PBXGroup;
+			children = (
+				2EC5A12416EEE027D754F29E /* BonjourAdvertiser.swift */,
+				E44AB1D50785B233529A3EBD /* HTTPHookServer.swift */,
+			);
+			path = Server;
+			sourceTree = "<group>";
+		};
+		BEA4C3724A5643F19E4BC639 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C449D56F9BE8FDABD585E52F /* CompanionApp.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C595B859FD7546E5B7656BA4 = {
+			isa = PBXGroup;
+			children = (
+				59FC5FBA59CB7F34F66F26DC /* Packages */,
+				19AB9126511A20B9966AB2E0 /* Sources */,
+				BEA4C3724A5643F19E4BC639 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E3B85D087E7A1C67F280BDA3 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				44944CC63D40AEA121DF521B /* SQLiteStore.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		92176B636E26639BC7A18CA2 /* CompanionApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 846C8F29090E761DDA421643 /* Build configuration list for PBXNativeTarget "CompanionApp" */;
+			buildPhases = (
+				D533449EC4FD1890EC8BD7E5 /* Sources */,
+				4A8382AA5D5E458BC26E4781 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CompanionApp;
+			packageProductDependencies = (
+				801A8A94BDE5A6FDE5083FC9 /* ClaudeWorkersShared */,
+			);
+			productName = CompanionApp;
+			productReference = C449D56F9BE8FDABD585E52F /* CompanionApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F4E8820E552E2447CE81FD9E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1620;
+				TargetAttributes = {
+					92176B636E26639BC7A18CA2 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B3F7CCFD14151B48188A4CFB /* Build configuration list for PBXProject "CompanionApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C595B859FD7546E5B7656BA4;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A5ED095E27A927D1689EE685 /* XCLocalSwiftPackageReference "../ClaudeWorkersShared" */,
+			);
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				92176B636E26639BC7A18CA2 /* CompanionApp */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D533449EC4FD1890EC8BD7E5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				516040DD8C5BCE48CCC7F9EB /* AppDelegate.swift in Sources */,
+				196D22E89FF9324F704BBB7C /* BonjourAdvertiser.swift in Sources */,
+				B8AC12449E1DC8F1D5658EC7 /* ClaudeFileWatcher.swift in Sources */,
+				48337C29D27E1479AA80339A /* CompanionApp.swift in Sources */,
+				526E77419E0E58032CB0AB33 /* HTTPHookServer.swift in Sources */,
+				4C1826BA480344C8D8A70438 /* HooksConfigurator.swift in Sources */,
+				93F90D2E167C8C1D0F4817FC /* MenuBarView.swift in Sources */,
+				721DB3B5A00671EC92019029 /* SQLiteStore.swift in Sources */,
+				5E1256A1F88244443B1B0B5C /* SessionManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0FB44777C311527A9366CD27 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Claude Workers Companion";
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.claudeworkers.companion;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		19C1E1D453BF33E9438F9689 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		61A19453044D120AF49D93C7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8C8524827841DA25FE3F6B50 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Claude Workers Companion";
+				INFOPLIST_KEY_LSUIElement = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.claudeworkers.companion;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		846C8F29090E761DDA421643 /* Build configuration list for PBXNativeTarget "CompanionApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0FB44777C311527A9366CD27 /* Debug */,
+				8C8524827841DA25FE3F6B50 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B3F7CCFD14151B48188A4CFB /* Build configuration list for PBXProject "CompanionApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				61A19453044D120AF49D93C7 /* Debug */,
+				19C1E1D453BF33E9438F9689 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A5ED095E27A927D1689EE685 /* XCLocalSwiftPackageReference "../ClaudeWorkersShared" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../ClaudeWorkersShared;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		801A8A94BDE5A6FDE5083FC9 /* ClaudeWorkersShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ClaudeWorkersShared;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F4E8820E552E2447CE81FD9E /* Project object */;
+}
