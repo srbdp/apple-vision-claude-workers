@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 77;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -31,7 +31,7 @@
 		07007AA0CA14A1584DD02811 /* ClaudeWorkersShared */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ClaudeWorkersShared; path = ../ClaudeWorkersShared; sourceTree = SOURCE_ROOT; };
 		16518CB21C22B81F3F2AD2C6 /* SpatialAudioManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpatialAudioManager.swift; sourceTree = "<group>"; };
 		1F918583F2BFE7CD1DFB718E /* WorkerManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkerManager.swift; sourceTree = "<group>"; };
-		332DB7F40523082FDCA8A947 /* VisionApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VisionApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		332DB7F40523082FDCA8A947 /* VisionApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VisionApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B5A1A89BD6E72F943D2478E /* StatusBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadgeView.swift; sourceTree = "<group>"; };
 		3CB61D0C93248DE29A2D6468 /* MonitorEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonitorEntity.swift; sourceTree = "<group>"; };
 		455075D7D6FBF4BE4CE3A154 /* PlaneDetectionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaneDetectionManager.swift; sourceTree = "<group>"; };
@@ -223,7 +223,6 @@
 			packageReferences = (
 				EB9D41AD9C0D620048FC25D1 /* XCLocalSwiftPackageReference "../ClaudeWorkersShared" */,
 			);
-			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -329,17 +328,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHandTrackingUsageDescription = "Claude Workers uses hand tracking for gesture-based interaction with virtual workers.";
-				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Claude Workers uses world sensing to place virtual workers on real surfaces in your room.";
-				INFOPLIST_KEY_UIApplicationPreferredDefaultSceneSessionRole = UIWindowSceneSessionRoleApplication;
-				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = YES;
+				DEVELOPMENT_TEAM = VTF8555H5R;
+				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.claudeworkers.vision;
 				SDKROOT = xros;
 				TARGETED_DEVICE_FAMILY = 7;
@@ -408,17 +402,12 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHandTrackingUsageDescription = "Claude Workers uses hand tracking for gesture-based interaction with virtual workers.";
-				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Claude Workers uses world sensing to place virtual workers on real surfaces in your room.";
-				INFOPLIST_KEY_UIApplicationPreferredDefaultSceneSessionRole = UIWindowSceneSessionRoleApplication;
-				INFOPLIST_KEY_UIApplicationSupportsMultipleScenes = YES;
+				DEVELOPMENT_TEAM = VTF8555H5R;
+				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.claudeworkers.vision;
 				SDKROOT = xros;
 				TARGETED_DEVICE_FAMILY = 7;

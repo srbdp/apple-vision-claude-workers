@@ -14,10 +14,15 @@ struct ContentView: View {
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
-    @State private var showSessionPicker = false
-    @State private var selectedWorkerId: UUID?
-    @State private var showWorkerDetail = false
+    @State private var sessionPickerItem: SheetItem?
+    @State private var workerDetailItem: SheetItem?
     @State private var isTogglingImmersiveSpace = false
+    @AppStorage("lastConnectedIP") private var manualIP: String = "192.168.1.96"
+    @State private var showManualConnect = false
+
+    private struct SheetItem: Identifiable {
+        let id: UUID
+    }
 
     private static let logger = Logger(
         subsystem: "com.claudeworkers.vision",
@@ -52,18 +57,17 @@ struct ContentView: View {
                     .disabled(!workerManager.isConnected)
                 }
             }
-            .sheet(isPresented: $showSessionPicker) {
-                if let workerId = selectedWorkerId {
-                    SessionPickerView(workerId: workerId)
-                        .environment(workerManager)
-                }
+            .sheet(item: $sessionPickerItem) { item in
+                SessionPickerView(workerId: item.id)
+                    .environment(workerManager)
+                    .onAppear {
+                        workerManager.refreshSessions()
+                    }
             }
-            .sheet(isPresented: $showWorkerDetail) {
-                if let workerId = selectedWorkerId {
-                    WorkerDetailView(workerId: workerId)
-                        .environment(workerManager)
-                        .environment(immersiveViewModel)
-                }
+            .sheet(item: $workerDetailItem) { item in
+                WorkerDetailView(workerId: item.id)
+                    .environment(workerManager)
+                    .environment(immersiveViewModel)
             }
         }
     }
@@ -112,9 +116,11 @@ struct ContentView: View {
                 }
             }
 
-            if !workerManager.isConnected && !workerManager.isReconnecting {
+            if !workerManager.isConnected {
                 Button {
                     Task {
+                        // Reset stuck state before attempting
+                        workerManager.isConnecting = false
                         await workerManager.discoverAndConnect()
                     }
                 } label: {
@@ -122,7 +128,41 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(workerManager.isConnecting)
+
+                Button {
+                    showManualConnect.toggle()
+                } label: {
+                    Label("Connect by IP Address", systemImage: "link")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                if showManualConnect {
+                    HStack {
+                        TextField("Mac IP (e.g. 192.168.1.96)", text: $manualIP)
+                            .textFieldStyle(.roundedBorder)
+                            .autocorrectionDisabled()
+                        Button("Connect") {
+                            Task {
+                                let ip = manualIP.trimmingCharacters(in: .whitespaces)
+                                guard !ip.isEmpty,
+                                      let url = URL(string: "ws://\(ip):8099/stream") else {
+                                    workerManager.lastError = "Invalid IP address"
+                                    return
+                                }
+                                workerManager.isConnecting = false
+                                do {
+                                    try await workerManager.connect(to: url, hostName: ip)
+                                } catch {
+                                    workerManager.lastError = "Connect failed: \(error.localizedDescription)"
+                                    Self.logger.error("Direct connect failed: \(error.localizedDescription)")
+                                }
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                    .padding(.top, 4)
+                }
             }
 
             if let error = workerManager.lastError {
@@ -148,11 +188,9 @@ struct ContentView: View {
                         $0.configuration.id.uuidString < $1.configuration.id.uuidString
                     })) { worker in
                         WorkerRowView(worker: worker) {
-                            selectedWorkerId = worker.id
-                            showSessionPicker = true
+                            sessionPickerItem = SheetItem(id: worker.id)
                         } onSelect: {
-                            selectedWorkerId = worker.id
-                            showWorkerDetail = true
+                            workerDetailItem = SheetItem(id: worker.id)
                         }
                     }
                 }

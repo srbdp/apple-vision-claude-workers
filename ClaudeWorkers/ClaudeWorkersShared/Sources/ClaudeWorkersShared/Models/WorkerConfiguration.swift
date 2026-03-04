@@ -8,6 +8,7 @@ public struct WorkerConfiguration: Codable, Sendable, Identifiable {
     public var worldAnchorId: UUID?
     public var position: SIMD3<Float>
     public var rotation: Float // Y-axis rotation in radians
+    public var scale: Float // Uniform scale factor (1.0 = normal)
 
     public init(
         id: UUID = UUID(),
@@ -15,7 +16,8 @@ public struct WorkerConfiguration: Codable, Sendable, Identifiable {
         characterModel: CharacterModel = .default,
         worldAnchorId: UUID? = nil,
         position: SIMD3<Float> = .zero,
-        rotation: Float = 0
+        rotation: Float = 0,
+        scale: Float = 1.0
     ) {
         self.id = id
         self.assignedSessionId = assignedSessionId
@@ -23,6 +25,7 @@ public struct WorkerConfiguration: Codable, Sendable, Identifiable {
         self.worldAnchorId = worldAnchorId
         self.position = position
         self.rotation = rotation
+        self.scale = scale
     }
 }
 

@@ -22,21 +22,20 @@ struct TerminalView: View {
         GeometryReader { geometry in
             ScrollViewReader { scrollProxy in
                 ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(alignment: .leading, spacing: 1) {
+                    LazyVStack(alignment: .leading, spacing: 2) {
                         let displayLines = Array(lines.suffix(maxVisibleLines))
                         ForEach(Array(displayLines.enumerated()), id: \.offset) { index, line in
                             Text(line)
-                                .font(.system(size: 10, weight: .regular, design: .monospaced))
+                                .font(.system(size: 14, weight: .medium, design: .monospaced))
                                 .foregroundStyle(colorForLine(line))
                                 .lineLimit(2)
                                 .truncationMode(.tail)
                                 .id(index)
                         }
                     }
-                    .padding(6)
+                    .padding(10)
                 }
                 .onChange(of: lines.count) { _, _ in
-                    // Auto-scroll to the latest line
                     let targetIndex = min(lines.count, maxVisibleLines) - 1
                     if targetIndex >= 0 {
                         withAnimation(.easeOut(duration: 0.15)) {
@@ -47,8 +46,8 @@ struct TerminalView: View {
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
-        .background(Color(red: 0.05, green: 0.05, blue: 0.07))
-        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .background(Color(red: 0.06, green: 0.08, blue: 0.10))
+        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 
     // MARK: - Line Coloring
@@ -60,38 +59,38 @@ struct TerminalView: View {
         // Error lines
         if trimmed.hasPrefix("Error") || trimmed.hasPrefix("error")
             || trimmed.contains("FAILED") || trimmed.contains("FATAL") {
-            return Color(red: 0.95, green: 0.30, blue: 0.30)
+            return Color(red: 1.0, green: 0.35, blue: 0.35)
         }
 
         // Warning lines
         if trimmed.hasPrefix("Warning") || trimmed.hasPrefix("warning")
             || trimmed.hasPrefix("WARN") {
-            return Color(red: 0.95, green: 0.75, blue: 0.30)
+            return Color(red: 1.0, green: 0.85, blue: 0.30)
         }
 
         // Success lines
         if trimmed.contains("SUCCESS") || trimmed.contains("PASS")
             || trimmed.hasPrefix("+") {
-            return Color(red: 0.30, green: 0.85, blue: 0.40)
+            return Color(red: 0.30, green: 1.0, blue: 0.50)
         }
 
         // Diff removal lines
         if trimmed.hasPrefix("-") && !trimmed.hasPrefix("--") {
-            return Color(red: 0.85, green: 0.40, blue: 0.40)
+            return Color(red: 1.0, green: 0.45, blue: 0.45)
         }
 
         // Comment / dimmed lines
         if trimmed.hasPrefix("#") || trimmed.hasPrefix("//") {
-            return Color(red: 0.45, green: 0.50, blue: 0.55)
+            return Color(red: 0.55, green: 0.60, blue: 0.65)
         }
 
         // Prompt lines
         if trimmed.hasPrefix("$") || trimmed.hasPrefix(">") {
-            return Color(red: 0.40, green: 0.70, blue: 1.0)
+            return Color(red: 0.50, green: 0.85, blue: 1.0)
         }
 
-        // Default terminal green
-        return Color(red: 0.75, green: 0.85, blue: 0.75)
+        // Default bright terminal green
+        return Color(red: 0.0, green: 1.0, blue: 0.4)
     }
 }
 

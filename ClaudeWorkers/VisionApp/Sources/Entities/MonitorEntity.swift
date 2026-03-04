@@ -57,9 +57,9 @@ class MonitorEntity: Entity {
         monitor.housing.position = .zero
         monitor.addChild(monitor.housing)
 
-        // Screen face (slightly in front of housing, emissive)
+        // Screen face (slightly in front of housing, semi-transparent so terminal attachment shows through)
         var screenMaterial = UnlitMaterial()
-        screenMaterial.color = .init(tint: .init(red: 0.05, green: 0.12, blue: 0.08, alpha: 1.0))
+        screenMaterial.color = .init(tint: .init(red: 0.05, green: 0.12, blue: 0.08, alpha: 0.3))
 
         let screenMesh = MeshResource.generatePlane(
             width: dims.monitorWidth - 0.01,
@@ -90,18 +90,18 @@ class MonitorEntity: Entity {
 
     /// Pre-computed screen colors per agent state (dimmed for monitor glow).
     private static let screenColors: [AgentState: UIColor] = [
-        .inactive: UIColor(red: 0.05, green: 0.05, blue: 0.06, alpha: 1.0),
-        .starting: UIColor(red: 0.05, green: 0.15, blue: 0.30, alpha: 1.0),
-        .idle: UIColor(red: 0.05, green: 0.12, blue: 0.08, alpha: 1.0),
-        .typing: UIColor(red: 0.05, green: 0.20, blue: 0.08, alpha: 1.0),
-        .reading: UIColor(red: 0.08, green: 0.15, blue: 0.30, alpha: 1.0),
-        .searching: UIColor(red: 0.15, green: 0.10, blue: 0.30, alpha: 1.0),
-        .delegating: UIColor(red: 0.25, green: 0.08, blue: 0.20, alpha: 1.0),
-        .planning: UIColor(red: 0.25, green: 0.20, blue: 0.05, alpha: 1.0),
-        .waitingApproval: UIColor(red: 0.30, green: 0.10, blue: 0.10, alpha: 1.0),
-        .error: UIColor(red: 0.35, green: 0.05, blue: 0.05, alpha: 1.0),
-        .celebrating: UIColor(red: 0.05, green: 0.25, blue: 0.15, alpha: 1.0),
-        .done: UIColor(red: 0.10, green: 0.10, blue: 0.10, alpha: 1.0),
+        .inactive: UIColor(red: 0.05, green: 0.05, blue: 0.06, alpha: 0.3),
+        .starting: UIColor(red: 0.05, green: 0.15, blue: 0.30, alpha: 0.3),
+        .idle: UIColor(red: 0.05, green: 0.12, blue: 0.08, alpha: 0.3),
+        .typing: UIColor(red: 0.05, green: 0.20, blue: 0.08, alpha: 0.3),
+        .reading: UIColor(red: 0.08, green: 0.15, blue: 0.30, alpha: 0.3),
+        .searching: UIColor(red: 0.15, green: 0.10, blue: 0.30, alpha: 0.3),
+        .delegating: UIColor(red: 0.25, green: 0.08, blue: 0.20, alpha: 0.3),
+        .planning: UIColor(red: 0.25, green: 0.20, blue: 0.05, alpha: 0.3),
+        .waitingApproval: UIColor(red: 0.30, green: 0.10, blue: 0.10, alpha: 0.3),
+        .error: UIColor(red: 0.35, green: 0.05, blue: 0.05, alpha: 0.3),
+        .celebrating: UIColor(red: 0.05, green: 0.25, blue: 0.15, alpha: 0.3),
+        .done: UIColor(red: 0.10, green: 0.10, blue: 0.10, alpha: 0.3),
     ]
 
     /// Updates the screen glow color based on the current agent state.

@@ -21,12 +21,9 @@ targets:
       - path: Sources
     dependencies:
       - package: ClaudeWorkersShared
+    info:
+      path: Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.claudeworkers.vision
         CODE_SIGN_STYLE: Automatic
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_UIApplicationSupportsMultipleScenes: YES
-        INFOPLIST_KEY_UIApplicationPreferredDefaultSceneSessionRole: UIWindowSceneSessionRoleApplication
-        INFOPLIST_KEY_NSWorldSensingUsageDescription: "Claude Workers uses world sensing to place virtual workers on real surfaces in your room."
-        INFOPLIST_KEY_NSHandTrackingUsageDescription: "Claude Workers uses hand tracking for gesture-based interaction with virtual workers."

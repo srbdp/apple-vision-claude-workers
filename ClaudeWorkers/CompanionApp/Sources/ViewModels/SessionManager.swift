@@ -277,6 +277,22 @@ final class SessionManager: @unchecked Sendable {
 
         sessions[event.sessionId] = session
         persistSession(session)
+
+        // Build a terminal line from the tool invocation and broadcast it.
+        if let tool = event.toolName {
+            let input = event.toolInput?["command"]?.stringValue
+                ?? event.toolInput?["file_path"]?.stringValue
+                ?? event.toolInput?["pattern"]?.stringValue
+                ?? event.toolInput?["query"]?.stringValue
+                ?? ""
+            let line = "> \(tool): \(input)"
+            appendTerminalLines(sessionId: event.sessionId, text: line)
+
+            if let lines = terminalLines[event.sessionId] {
+                let update = TerminalUpdate(sessionId: event.sessionId, lines: lines)
+                server.broadcast(.terminalContent(update))
+            }
+        }
     }
 
     private func handlePostToolUse(_ event: HookEvent) {

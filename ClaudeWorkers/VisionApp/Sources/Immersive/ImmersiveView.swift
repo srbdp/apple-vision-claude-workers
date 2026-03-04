@@ -18,12 +18,23 @@ struct ImmersiveView: View {
     @State private var worldAnchorManager = WorldAnchorManager()
     @State private var placementIndicator: ModelEntity?
 
+    // Gesture tracking state
+    @State private var dragOffset: SIMD3<Float> = .zero
+    @State private var isDragging: Bool = false
+    @State private var gestureStartScale: Float?
+    @State private var gestureStartRotation: Float?
+
     private static let logger = Logger(
         subsystem: "com.claudeworkers.vision",
         category: "ImmersiveView"
     )
 
     var body: some View {
+        // Read observed state HERE so SwiftUI invalidates this body when they change,
+        // which triggers the RealityView update: and attachments: closures to re-run.
+        let _ = viewModel.workers.count
+        let _ = viewModel.terminalRevision
+
         RealityView { content, attachments in
             // Add the root entity that holds all worker stations
             content.add(viewModel.rootEntity)
@@ -35,14 +46,14 @@ struct ImmersiveView: View {
             for (_, worker) in viewModel.workers {
                 guard let station = worker.entity else { continue }
 
-                // Attach terminal view to the monitor (using pre-computed tags)
+                let dims = WorkerStationDimensions.self
+
+                // Attach terminal view to the monitor
                 if let terminalAttachment = attachments.entity(for: worker.terminalAttachmentTag) {
-                    // Position on the monitor screen face
-                    let dims = WorkerStationDimensions.self
                     terminalAttachment.position = SIMD3<Float>(
                         0,
                         dims.deskHeight + dims.monitorHeight / 2.0 + dims.monitorElevation,
-                        -dims.deskDepth / 4.0 + dims.monitorDepth / 2.0 + 0.005
+                        -dims.deskDepth / 4.0 + dims.monitorDepth / 2.0 + 0.02
                     )
 
                     if terminalAttachment.parent == nil {
@@ -50,9 +61,8 @@ struct ImmersiveView: View {
                     }
                 }
 
-                // Attach status badge above the character (using pre-computed tags)
+                // Attach status badge above the character
                 if let badgeAttachment = attachments.entity(for: worker.badgeAttachmentTag) {
-                    let dims = WorkerStationDimensions.self
                     badgeAttachment.position = SIMD3<Float>(
                         0,
                         dims.deskHeight + 0.50 + dims.badgeElevation,
@@ -65,30 +75,27 @@ struct ImmersiveView: View {
                 }
             }
         } attachments: {
+            // Read terminalSnapshots directly — dict mutation triggers SwiftUI re-evaluation.
+            let snapshots = viewModel.terminalSnapshots
+            let _ = viewModel.terminalRevision
             // Generate attachments for each worker
             ForEach(Array(viewModel.workers.values)) { worker in
-                // Terminal screen attachment
+                // Terminal screen attachment — reads from flat snapshot dict (not nested @Observable)
                 Attachment(id: worker.terminalAttachmentTag) {
-                    TerminalView(lines: worker.terminalLines)
-                        .frame(
-                            width: CGFloat(WorkerStationDimensions.monitorWidth * 1000),
-                            height: CGFloat(WorkerStationDimensions.monitorHeight * 1000)
-                        )
-                        .scaleEffect(0.001) // Scale down from points to meters
+                    TerminalView(lines: snapshots[worker.id] ?? [])
+                        .frame(width: 550, height: 350)
                 }
 
                 // Status badge attachment
                 Attachment(id: worker.badgeAttachmentTag) {
-                    StatusBadgeView(
-                        agentName: worker.agentName,
-                        state: worker.agentState,
-                        currentTool: worker.currentTool
-                    )
-                    .scaleEffect(0.001)
+                    WorkerBadgeAttachment(worker: worker)
                 }
             }
         }
         .gesture(placementGesture)
+        .gesture(dragGesture)
+        .simultaneousGesture(magnifyGesture)
+        .simultaneousGesture(rotateGesture)
         .task {
             await startPlaneDetection()
         }
@@ -108,8 +115,7 @@ struct ImmersiveView: View {
             .onEnded { value in
                 // Ignore taps on existing worker station entities to avoid
                 // accidentally placing new workers when interacting with existing ones.
-                let tappedEntity = value.entity
-                if tappedEntity.findParentOfType(WorkerStation.self) != nil {
+                if findWorkerStation(from: value.entity) != nil {
                     Self.logger.debug("Tap on existing worker station — ignoring for placement")
                     return
                 }
@@ -130,6 +136,84 @@ struct ImmersiveView: View {
                         at: snappedPosition
                     )
                 }
+            }
+    }
+
+    /// Drag gesture that repositions an existing worker station.
+    /// Maintains a grab offset so the station doesn't jump to the grab point.
+    private var dragGesture: some Gesture {
+        DragGesture()
+            .targetedToAnyEntity()
+            .onChanged { value in
+                guard let station = findWorkerStation(from: value.entity) else { return }
+
+                let grabWorldPos = value.convert(value.location3D, from: .local, to: .scene)
+
+                if !isDragging {
+                    dragOffset = station.position - grabWorldPos
+                    isDragging = true
+                }
+
+                station.position = grabWorldPos + dragOffset
+            }
+            .onEnded { value in
+                isDragging = false
+
+                guard let station = findWorkerStation(from: value.entity) else { return }
+
+                let finalPos = station.position
+                Self.logger.info("Worker dragged to (\(finalPos.x), \(finalPos.y), \(finalPos.z))")
+
+                viewModel.workerForStation(station)?.configuration.position = finalPos
+            }
+    }
+
+    /// Pinch-to-resize gesture for scaling worker stations.
+    private var magnifyGesture: some Gesture {
+        MagnifyGesture()
+            .targetedToAnyEntity()
+            .onChanged { value in
+                guard let station = findWorkerStation(from: value.entity) else { return }
+
+                if gestureStartScale == nil {
+                    gestureStartScale = station.scale.x
+                }
+
+                let baseScale = gestureStartScale ?? station.scale.x
+                let newScale = min(max(baseScale * Float(value.magnification), 0.5), 2.0)
+                station.scale = SIMD3<Float>(repeating: newScale)
+            }
+            .onEnded { value in
+                guard let station = findWorkerStation(from: value.entity) else { return }
+
+                let finalScale = station.scale.x
+                Self.logger.info("Worker scaled to \(finalScale)")
+
+                viewModel.workerForStation(station)?.configuration.scale = finalScale
+                gestureStartScale = nil
+            }
+    }
+
+    /// Two-hand twist gesture for rotating worker stations around the Y axis.
+    private var rotateGesture: some Gesture {
+        RotateGesture3D()
+            .targetedToAnyEntity()
+            .onChanged { value in
+                guard let station = findWorkerStation(from: value.entity) else { return }
+
+                if gestureStartRotation == nil {
+                    gestureStartRotation = station.orientation.angle
+                }
+
+                let baseRotation = gestureStartRotation ?? station.orientation.angle
+                let newRotation = baseRotation + Float(value.rotation.angle.radians)
+                station.orientation = simd_quatf(angle: newRotation, axis: SIMD3<Float>(0, 1, 0))
+            }
+            .onEnded { value in
+                guard let station = findWorkerStation(from: value.entity) else { return }
+
+                viewModel.workerForStation(station)?.configuration.rotation = station.orientation.angle
+                gestureStartRotation = nil
             }
     }
 
@@ -167,11 +251,10 @@ struct ImmersiveView: View {
             let savedConfigs = worldAnchorManager.loadSavedConfigurations()
             for config in savedConfigs {
                 await MainActor.run {
-                    // Restore with original worker ID to preserve session assignments.
                     let workerId = viewModel.placeWorker(
                         at: config.position,
                         planeId: config.worldAnchorId,
-                        restoredId: config.id
+                        restoredConfig: config
                     )
                     if let sessionId = config.assignedSessionId {
                         viewModel.assignSession(sessionId, to: workerId)
@@ -191,6 +274,12 @@ struct ImmersiveView: View {
     // instead of polling. See the audioManager calls in WorkerManager.handleEvent.
 
     // MARK: - Helpers
+
+    /// Resolves a gesture target entity to its owning WorkerStation.
+    /// Checks the entity itself first, then walks up the parent chain.
+    private func findWorkerStation(from entity: Entity) -> WorkerStation? {
+        (entity as? WorkerStation) ?? entity.findParentOfType(WorkerStation.self)
+    }
 
     /// Snaps a world position to the nearest detected plane's Y coordinate.
     /// - Parameter position: The raw world position.
@@ -212,5 +301,20 @@ struct ImmersiveView: View {
         }
 
         return closest
+    }
+}
+
+// MARK: - Attachment Wrapper Views
+
+/// Separate view for status badge so @Observable tracking works independently.
+private struct WorkerBadgeAttachment: View {
+    let worker: WorkerState
+
+    var body: some View {
+        StatusBadgeView(
+            agentName: worker.agentName,
+            state: worker.agentState,
+            currentTool: worker.currentTool
+        )
     }
 }

@@ -1,6 +1,5 @@
 # Xcode
-*.xcuserdata/
-*.xcworkspace/xcuserdata/
+**/xcuserdata/
 DerivedData/
 build/
 *.ipa

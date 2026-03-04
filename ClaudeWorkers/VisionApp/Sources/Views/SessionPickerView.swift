@@ -67,11 +67,10 @@ struct SessionPickerView: View {
     private func assignSession(_ session: SessionInfo) {
         workerManager.immersiveViewModel?.assignSession(session.id, to: workerId)
 
-        // Update the worker's agent name
-        if var worker = workerManager.immersiveViewModel?.workers[workerId] {
+        // Update the worker's agent name (direct mutation on reference type)
+        if let worker = workerManager.immersiveViewModel?.workers[workerId] {
             worker.agentName = session.agentName
             worker.terminalLines = session.terminalLines
-            workerManager.immersiveViewModel?.workers[workerId] = worker
         }
 
         Self.logger.info("Assigned session \(session.id.prefix(12)) to worker \(workerId.uuidString.prefix(8))")

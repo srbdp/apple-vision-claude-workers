@@ -198,6 +198,40 @@ final class WorkerManager: EventStreamDelegate {
                 let previousState = immersiveViewModel?.workers[workerId]?.agentState
                 immersiveViewModel?.updateWorkerState(workerId, state: newState, tool: event.toolName)
 
+                // Build terminal line from the event
+                var terminalLine: String?
+                switch event.eventType {
+                case .sessionStart:
+                    terminalLine = "$ claude session started"
+                case .preToolUse:
+                    if let tool = event.toolName {
+                        let input = event.toolInput?["command"]?.stringValue
+                            ?? event.toolInput?["file_path"]?.stringValue
+                            ?? event.toolInput?["pattern"]?.stringValue
+                            ?? ""
+                        terminalLine = "> \(tool): \(input)"
+                    }
+                case .postToolUse:
+                    if let output = event.toolOutput {
+                        let truncated = String(output.prefix(200))
+                        terminalLine = truncated
+                    }
+                case .stop:
+                    terminalLine = "--- idle ---"
+                case .sessionEnd:
+                    terminalLine = "$ session ended"
+                default:
+                    break
+                }
+
+                if let line = terminalLine {
+                    var lines = immersiveViewModel?.workers[workerId]?.terminalLines ?? []
+                    lines.append(line)
+                    // Keep last 50 lines
+                    if lines.count > 50 { lines = Array(lines.suffix(50)) }
+                    immersiveViewModel?.updateTerminalLines(workerId, lines: lines)
+                }
+
                 // Drive spatial audio reactively instead of polling
                 if let entity = immersiveViewModel?.workers[workerId]?.entity {
                     if newState == .typing && previousState != .typing {
@@ -219,11 +253,10 @@ final class WorkerManager: EventStreamDelegate {
         if let workerId = immersiveViewModel?.workerForSession(session.id) {
             immersiveViewModel?.updateWorkerState(workerId, state: session.state, tool: session.currentTool)
 
-            // Update worker metadata
-            if var worker = immersiveViewModel?.workers[workerId] {
+            // Update worker metadata (direct mutation on reference type)
+            if let worker = immersiveViewModel?.workers[workerId] {
                 worker.agentName = session.agentName
                 worker.currentTool = session.currentTool
-                immersiveViewModel?.workers[workerId] = worker
             }
         }
     }
