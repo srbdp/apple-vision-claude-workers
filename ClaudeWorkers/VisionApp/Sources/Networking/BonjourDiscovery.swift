@@ -25,7 +25,8 @@ struct DiscoveredService: Identifiable, Sendable {
 /// Searches for services advertising `_claude-workers._tcp` and reports
 /// discovered hosts with their connection details.
 @Observable
-final class BonjourDiscovery: @unchecked Sendable {
+@MainActor
+final class BonjourDiscovery {
 
     // MARK: - Properties
 
@@ -187,7 +188,10 @@ final class BonjourDiscovery: @unchecked Sendable {
                 connection.cancel()
 
             case .failed(let error):
-                Self.logger.error("Failed to resolve service \(serviceName): \(error.localizedDescription)")
+                let desc = error.localizedDescription
+                Task { @MainActor in
+                    Self.logger.error("Failed to resolve service \(serviceName): \(desc)")
+                }
                 connection.cancel()
 
             default:
@@ -212,7 +216,6 @@ final class BonjourDiscovery: @unchecked Sendable {
         Self.logger.info("Service removed: \(serviceName)")
     }
 
-    deinit {
-        browser?.cancel()
-    }
+    // No deinit needed: stopDiscovery() cancels the browser and is called
+    // by the owning WorkerManager before this object is released.
 }

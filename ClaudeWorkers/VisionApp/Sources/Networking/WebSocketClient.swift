@@ -11,6 +11,23 @@ import ClaudeWorkersShared
 /// reconnection on disconnect using exponential backoff.
 final class WebSocketClient: EventStreamProvider, @unchecked Sendable {
 
+    // MARK: - Thread Safety
+    // This class is @unchecked Sendable because URLSessionWebSocketTask is not Sendable
+    // and the class is accessed from both the main actor (via WorkerManager) and
+    // URLSession's delegate queue.
+    //
+    // Mutable state safety:
+    // - `isConnected`, `shouldReconnect`, `reconnectAttempt`: Only mutated from
+    //   connect()/disconnect()/tearDown()/handleDisconnection()/scheduleReconnect(),
+    //   which are always called sequentially from a single Task chain or from
+    //   the owning WorkerManager on @MainActor.
+    // - `webSocketTask`: Set in connect(), cleared in tearDown(). Both are called
+    //   from the same Task chain. The task itself is thread-safe for send/receive.
+    // - `pingTask`, `receiveTask`, `reconnectTask`: Only mutated in their respective
+    //   start methods and tearDown(), called from the connect/disconnect path.
+    // - `delegate`: Set once during setup, never mutated after.
+    // - `encoder`, `decoder`, `session`, `url`: Immutable after init.
+
     // MARK: - Properties
 
     weak var delegate: EventStreamDelegate?
